@@ -48,7 +48,7 @@ jobs:
         id: detect
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_REPO: WindySha/WinDroid
           CURRENT_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: scripts/detect_image_update.sh
 
@@ -90,8 +90,8 @@ jobs:
           cd app
           ./gradlew --no-daemon assembleRelease \
             -Pw10m.pack= \
-            -Pw10m.imageRepo="${{ github.repository }}" \
-            -Pw10m.updateRepo="${{ github.repository }}" \
+            -Pw10m.imageRepo="WindySha/WinDroid" \
+            -Pw10m.updateRepo="WindySha/WinDroid" \
             -Pw10m.imageTag="$IMAGE_TAG"
           APK=$(ls build/outputs/apk/release/*-release.apk)
           # Never accidentally bundle the full ~670 MB windows.w10p pack in CI APKs.
@@ -108,7 +108,7 @@ jobs:
           umask 077; KEYS="$RUNNER_TEMP/keys"; mkdir -p "$KEYS" out
           export WINDROID_KEYSTORE="$KEYS/windroid.jks"
           if [ -n "$KEYSTORE" ]; then
-            echo "$KEYSTORE" | base64 --decode > "$WINDROID_KEYSTORE"; printf '%s' "$PASSWORD" > "$KEYS/password"
+            echo "$KEYSTORE" | base64 --decode > "$WINDROID_KEYSTORE"; printf '%s' "$PASSWORD" > "$KEYS/password"; export WINDROID_LINEAGE=none
           elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "::error::a release needs the project's key (secret ANDROID_KEYSTORE)"; exit 1
           else
