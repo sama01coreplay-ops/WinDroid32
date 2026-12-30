@@ -862,13 +862,13 @@ object AppInstaller {
             ?: return result
 
         val candidates = mapOf(
-            "microsoft.vclibs.140.00" to "Microsoft.VCLibs.14.00.appx",
-            "microsoft.vclibs.120.00.phone" to "Microsoft.VCLibs.12.00.Phone.appx",
-            "microsoft.net.native.framework.1.1" to "Microsoft.NET.Native.Framework.1.1.appx",
             "microsoft.net.native.framework.1.3" to "Microsoft.NET.Native.Framework.1.3.appx",
-            "microsoft.net.native.runtime.1.1" to "Microsoft.NET.Native.Runtime.1.1.appx",
+            "microsoft.net.native.framework.1.6" to "Microsoft.NET.Native.Framework.1.6.appx",
             "microsoft.net.native.runtime.1.3" to "Microsoft.NET.Native.Runtime.1.3.appx",
-            "microsoft.net.native.runtime.1.4" to "Microsoft.NET.Native.Runtime.1.4.x.appx",
+            "microsoft.net.native.runtime.1.6" to "Microsoft.NET.Native.Runtime.1.6.appx",
+            "microsoft.vclibs.120.00.phone" to "Microsoft.VCLibs.12.00.Phone.appx",
+            "microsoft.vclibs.140.00" to "Microsoft.VCLibs.14.00.appx",
+            "microsoft.advertising.xaml" to "Microsoft.Advertising.Xaml.appx",
         )
         for (dep in declared) {
             val fileName = candidates[dep.lowercase(Locale.US)] ?: continue
