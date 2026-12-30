@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        **A question?** Ask it in [Discussions](https://github.com/WindySha/WinDroid/discussions/categories/q-a). **A wish?** Use the [feature request](https://github.com/WindySha/WinDroid/issues/new?template=feature.yml).
-        **Something fails?** Use the [bug report](https://github.com/WindySha/WinDroid/issues/new?template=bug.yml); it asks for the log.
+        **A question?** Ask it in [Discussions](https://github.com/sama01coreplay-ops/WinDroid32/discussions/categories/q-a). **A wish?** Use the [feature request](https://github.com/sama01coreplay-ops/WinDroid32/issues/new?template=feature.yml).
+        **Something fails?** Use the [bug report](https://github.com/sama01coreplay-ops/WinDroid32/issues/new?template=bug.yml); it asks for the log.
   - type: input
     id: phone
     attributes:

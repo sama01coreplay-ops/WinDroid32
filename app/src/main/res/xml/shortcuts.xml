@@ -9,8 +9,8 @@
         android:shortcutLongLabel="@string/files_title">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="run.w10m.app"
-            android:targetClass="run.w10m.app.FilesActivity" />
+            android:targetPackage="io.github.sama01coreplayops.windroid32"
+            android:targetClass="io.github.sama01coreplayops.windroid32.FilesActivity" />
     </shortcut>
     <shortcut
         android:shortcutId="install"
@@ -20,8 +20,8 @@
         android:shortcutLongLabel="@string/installer_title">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="run.w10m.app"
-            android:targetClass="run.w10m.app.InstallActivity" />
+            android:targetPackage="io.github.sama01coreplayops.windroid32"
+            android:targetClass="io.github.sama01coreplayops.windroid32.InstallActivity" />
     </shortcut>
     <shortcut
         android:shortcutId="settings"
@@ -31,7 +31,7 @@
         android:shortcutLongLabel="@string/settings_title">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="run.w10m.app"
-            android:targetClass="run.w10m.app.SettingsActivity" />
+            android:targetPackage="io.github.sama01coreplayops.windroid32"
+            android:targetClass="io.github.sama01coreplayops.windroid32.SettingsActivity" />
     </shortcut>
 </shortcuts>

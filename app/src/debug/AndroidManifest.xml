@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- adb shell am instrument -w run.w10m.app.dev/run.w10m.app.FilesCheck : see there. -->
-    <instrumentation android:name="run.w10m.app.FilesCheck" android:targetPackage="${applicationId}" />
+    <!-- adb shell am instrument -w io.github.sama01coreplayops.windroid32.dev/io.github.sama01coreplayops.windroid32.FilesCheck : see there. -->
+    <instrumentation android:name="io.github.sama01coreplayops.windroid32.FilesCheck" android:targetPackage="${applicationId}" />
 </manifest>

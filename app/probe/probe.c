@@ -1,7 +1,7 @@
 // Takes the kernel's place in the app and writes to the log (its output) what Android's sandbox allows there.
 // The emulator has neither SELinux nor the apps' seccomp filter: only a real phone gives real answers.
 //
-//   app/probe/build.sh && cd app && gradle installDebug -Pw10m.kernel=work/build/probe
+//   app/probe/build.sh && cd app && gradle installDebug -Pwindroid32.kernel=work/build/probe
 //
 // Then start the app and press Log. With a file named "children" in the app's files directory it also
 // starts 40 children and tells when some of them are killed.

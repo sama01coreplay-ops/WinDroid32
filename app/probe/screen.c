@@ -1,7 +1,7 @@
 // Takes the kernel's place in the app and speaks its session protocol: shows a test picture (red, green, blue and
 // white quarters, and a black square where the finger is) and writes what the app sends to the log.
 //
-//   app/probe/build.sh screen && cd app && gradle installDebug -Pw10m.kernel=work/build/probe
+//   app/probe/build.sh screen && cd app && gradle installDebug -Pwindroid32.kernel=work/build/probe
 //
 // To measure what drawing costs the app (setprop log.tag.W10M.frames DEBUG), a program in files/start is taken as
 //   frames <width> <height>     60 changes a second of that size, for 20 seconds

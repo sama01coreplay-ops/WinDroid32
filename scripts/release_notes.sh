@@ -25,7 +25,7 @@ fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${TAG#v}"
-REPO_URL="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-WindySha/WinDroid}"
+REPO_URL="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-sama01coreplay-ops/WinDroid32}"
 
 if [[ -z "$PREVIOUS_TAG" && -n "$TAG" ]]; then
   PREVIOUS_TAG="$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' --exclude "$TAG" HEAD 2>/dev/null || true)"

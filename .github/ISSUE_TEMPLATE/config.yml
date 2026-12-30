@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or help
-    url: https://github.com/WindySha/WinDroid/discussions/new?category=q-a
+    url: https://github.com/sama01coreplay-ops/WinDroid32/discussions/new?category=q-a
     about: "How do I…, is it possible to…, are there plans for…: ask in Discussions, not in an issue."
   - name: Known issues
-    url: https://github.com/WindySha/WinDroid/blob/main/KNOWN-ISSUES.md
+    url: https://github.com/sama01coreplay-ops/WinDroid32/blob/main/KNOWN-ISSUES.md
     about: "Microsoft's Store and sign-in, sound after the first setup, Android's child process limit: look here first."

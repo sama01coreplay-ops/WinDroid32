@@ -7,32 +7,32 @@ plugins {
 }
 
 val top: File = rootDir.parentFile
-providers.gradleProperty("w10m.build").orNull?.let { layout.buildDirectory = top.resolve(it) }
+providers.gradleProperty("windroid32.build").orNull?.let { layout.buildDirectory = top.resolve(it) }
 
-val appVersion = providers.gradleProperty("w10m.versionName").getOrElse("0.7.10-beta4")
+val appVersion = providers.gradleProperty("windroid32.versionName").getOrElse("0.1.0")
 // A release has a higher one than its betas, or the app would not offer it to those who have a beta.
-val appVersionCode = providers.gradleProperty("w10m.versionCode").map(String::toInt).getOrElse(24)
+val appVersionCode = providers.gradleProperty("windroid32.versionCode").map(String::toInt).getOrElse(1)
 // GitHub Release hosting the matching windows.w10p image and app self-updates for this APK.
-// Bump w10m.imageTag (or the default below) when a release ships a new windows.w10p;
+// Bump windroid32.imageTag (or the default below) when a release ships a new windows.w10p;
 // keep it pinned to the previous tag for APK/kernel/overlay-only updates so users do not re-download unchanged images.
-val imageRepo = providers.gradleProperty("w10m.imageRepo").getOrElse("WindySha/WinDroid")
-val updateRepo = providers.gradleProperty("w10m.updateRepo").getOrElse(imageRepo)
-val imageTag = providers.gradleProperty("w10m.imageTag").getOrElse("v${appVersion.substringBefore('-')}")
-val imageAsset = providers.gradleProperty("w10m.imageAsset").getOrElse("windows.w10p")
+val imageRepo = providers.gradleProperty("windroid32.imageRepo").getOrElse("sama01coreplay-ops/WinDroid32")
+val updateRepo = providers.gradleProperty("windroid32.updateRepo").getOrElse(imageRepo)
+val imageTag = providers.gradleProperty("windroid32.imageTag").getOrElse("v0.7.6")
+val imageAsset = providers.gradleProperty("windroid32.imageAsset").getOrElse("windows.w10p")
 
-val compileSdkVer = providers.gradleProperty("w10m.compileSdk").map(String::toInt).getOrElse(36)
-val buildToolsVer = providers.gradleProperty("w10m.buildTools").getOrElse("36.0.0")
-val ndkVer = providers.gradleProperty("w10m.ndk").getOrElse("28.2.13676358")
-val customJdk = providers.gradleProperty("w10m.jdk").orNull
+val compileSdkVer = providers.gradleProperty("windroid32.compileSdk").map(String::toInt).getOrElse(36)
+val buildToolsVer = providers.gradleProperty("windroid32.buildTools").getOrElse("36.0.0")
+val ndkVer = providers.gradleProperty("windroid32.ndk").getOrElse("28.2.13676358")
+val customJdk = providers.gradleProperty("windroid32.jdk").orNull
 
 android {
-    namespace = "run.w10m.app"
+    namespace = "io.github.sama01coreplayops.windroid32"
     compileSdk = compileSdkVer
     buildToolsVersion = buildToolsVer
     ndkVersion = ndkVer // the compiler and linker of the crates, and to strip the executables
 
     defaultConfig {
-        applicationId = "run.w10m.app"
+        applicationId = "io.github.sama01coreplayops.windroid32"
         minSdk = 31
         // Not 28, which would allow execve() and execmod for files of the app: see docs/research/05-app-packaging.md.
         targetSdk = minOf(36, compileSdkVer)
@@ -44,7 +44,7 @@ android {
         buildConfigField("String", "IMAGE_ASSET", "\"$imageAsset\"")
         ndk { abiFilters += "arm64-v8a" }
         // Beside the installation that somebody else is testing.
-        providers.gradleProperty("w10m.suffix").orNull?.let { applicationIdSuffix = it }
+        providers.gradleProperty("windroid32.suffix").orNull?.let { applicationIdSuffix = it }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -123,7 +123,7 @@ abstract class Executables : DefaultTask() {
         dir.deleteRecursively()
         dir.mkdirs()
         for (f in files.files.filter { it.isFile }) f.copyTo(File(dir, if (f.extension == "so") f.name else "lib${f.name.replace("-", "")}.so"))
-        require(File(dir, "libpocketnt.so").isFile) { "no kernel: set w10m.kernel to the directory with pocketnt" }
+        require(File(dir, "libpocketnt.so").isFile) { "no kernel: set windroid32.kernel to the directory with pocketnt" }
     }
 }
 
@@ -133,7 +133,7 @@ abstract class Image : DefaultTask() {
     /** Tracked small Windows drivers, built-in apps, and patch DLLs under app/overlay/. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val overlay: ConfigurableFileCollection
     @get:Internal abstract val overlayFrom: DirectoryProperty
-    /** Optional extra Windows files passed via -Pw10m.add=<dir>. */
+    /** Optional extra Windows files passed via -Pwindroid32.add=<dir>. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val more: ConfigurableFileCollection
     @get:Internal abstract val moreFrom: DirectoryProperty
     @get:OutputDirectory abstract val out: DirectoryProperty
@@ -234,17 +234,17 @@ val sound = tasks.register<Cargo>("sound") {
 }
 val executables = tasks.register<Executables>("executables") {
     dependsOn(unpacker, screen, camera, sound)
-    val kernel = top.resolve(providers.gradleProperty("w10m.kernel").get())
+    val kernel = top.resolve(providers.gradleProperty("windroid32.kernel").get())
     files.from(top.resolve("crates/w10m-pack/target/aarch64-linux-android/release/w10m-pack"))
     files.from(top.resolve("crates/w10m-screen/target/aarch64-linux-android/release/libw10mscreen.so"))
     files.from(top.resolve("crates/w10m-camera/target/aarch64-linux-android/release/libw10mcamera.so"))
     files.from(top.resolve("crates/w10m-sound/target/aarch64-linux-android/release/libw10msound.so"))
     files.from(listOf("pocketnt", "pntgpu").map { kernel.resolve(it) })
 }
-val packName = providers.gradleProperty("w10m.pack").getOrElse("")
+val packName = providers.gradleProperty("windroid32.pack").getOrElse("")
 val packFile = top.resolve(packName).takeIf { packName.isNotEmpty() && it.isFile }
 val without = tasks.register<Without>("without") {
-    why = if (packName.isEmpty()) "w10m.pack is empty" else "there is no ${top.resolve(packName)} (w10m.pack)"
+    why = if (packName.isEmpty()) "windroid32.pack is empty" else "there is no ${top.resolve(packName)} (windroid32.pack)"
 }
 val image = tasks.register<Image>("image") {
     if (packFile != null) pack = packFile else dependsOn(without)
@@ -254,10 +254,10 @@ val image = tasks.register<Image>("image") {
         overlayFrom = overlayDir
         overlay.from(fileTree(overlayDir) { exclude("**/.DS_Store") })
     }
-    // Optional extra local overlay directory passed via -Pw10m.add=<dir>.
-    providers.gradleProperty("w10m.add").orNull?.takeIf { it.isNotEmpty() }?.let {
+    // Optional extra local overlay directory passed via -Pwindroid32.add=<dir>.
+    providers.gradleProperty("windroid32.add").orNull?.takeIf { it.isNotEmpty() }?.let {
         val from = top.resolve(it)
-        require(from.isDirectory) { "there is no directory $from (w10m.add)" }
+        require(from.isDirectory) { "there is no directory $from (windroid32.add)" }
         moreFrom = from
         more.from(fileTree(from) { exclude("**/.DS_Store") })
     }

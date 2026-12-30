@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">WinDroid</string>
+    <string name="app_name" translatable="false">WinDroid32</string>
     <string name="ask_install">Install Windows</string>
     <string name="ask_install_text">Download the system image %1$s, or import a windows.w10p file that you have already.</string>
     <string name="ask_repair">Windows has to be repaired</string>

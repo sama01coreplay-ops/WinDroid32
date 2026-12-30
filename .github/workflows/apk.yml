@@ -89,10 +89,10 @@ jobs:
         run: |
           cd app
           ./gradlew --no-daemon assembleRelease \
-            -Pw10m.pack= \
-            -Pw10m.imageRepo="WindySha/WinDroid" \
-            -Pw10m.updateRepo="WindySha/WinDroid" \
-            -Pw10m.imageTag="$IMAGE_TAG"
+            -Pwindroid32.pack= \
+            -Pwindroid32.imageRepo="WindySha/WinDroid" \
+            -Pwindroid32.updateRepo="WindySha/WinDroid" \
+            -Pwindroid32.imageTag="$IMAGE_TAG"
           APK=$(ls build/outputs/apk/release/*-release.apk)
           # Never accidentally bundle the full ~670 MB windows.w10p pack in CI APKs.
           # Small Windows overlay binaries (.dll/.exe) under assets/overlay/ are intentional.
@@ -115,10 +115,10 @@ jobs:
             echo "::warning::no ANDROID_KEYSTORE secret: signed with a key made for this run"
             printf 'only-this-run' > "$KEYS/password"; export WINDROID_LINEAGE=none
             keytool -genkeypair -keystore "$WINDROID_KEYSTORE" -storetype PKCS12 -storepass:file "$KEYS/password" -alias windroid \
-              -keyalg RSA -keysize 2048 -validity 365 -dname "CN=WinDroid test build"
+              -keyalg RSA -keysize 2048 -validity 365 -dname "CN=WinDroid32 test build"
           fi
-          NAME=WinDroid-$(git rev-parse --short HEAD)
-          [[ "$GITHUB_REF" != refs/tags/* ]] || NAME=WinDroid-${GITHUB_REF_NAME#v}
+          NAME=WinDroid32-$(git rev-parse --short HEAD)
+          [[ "$GITHUB_REF" != refs/tags/* ]] || NAME=WinDroid32-${GITHUB_REF_NAME#v}
           scripts/sign_apk.sh "$APK" "out/$NAME.apk"
           rm -rf "$KEYS"
           (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256" && ls -l)
@@ -175,7 +175,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: WinDroid-*
+          pattern: WinDroid32-*
           path: out
           merge-multiple: true
       - name: Publish release and in-app update manifest

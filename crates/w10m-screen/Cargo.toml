@@ -3,7 +3,7 @@ name = "w10m-screen"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
-description = "Puts the kernel's picture into the app's window (app/src/main/kotlin/run/w10m/app/Screen.kt)"
+description = "Puts the kernel's picture into the app's window (app/src/main/kotlin/io/github/sama01coreplayops/windroid32/Screen.kt)"
 publish = false
 
 [lib]

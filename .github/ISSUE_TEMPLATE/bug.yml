@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **A question?** Ask it in [Discussions](https://github.com/WindySha/WinDroid/discussions/categories/q-a). **A wish?** Use the [feature request](https://github.com/WindySha/WinDroid/issues/new?template=feature.yml).
+        **A question?** Ask it in [Discussions](https://github.com/sama01coreplay-ops/WinDroid32/discussions/categories/q-a). **A wish?** Use the [feature request](https://github.com/sama01coreplay-ops/WinDroid32/issues/new?template=feature.yml).
         Do not post files of Windows or links to them.
   - type: checkboxes
     id: checked
@@ -14,7 +14,7 @@ body:
       options:
         - label: This is a fault, not a question or a wish.
           required: true
-        - label: It is not in the [known issues](https://github.com/WindySha/WinDroid/blob/main/KNOWN-ISSUES.md), and no [open issue](https://github.com/WindySha/WinDroid/issues) describes it. (If one does, add your phone and log there.)
+        - label: It is not in the [known issues](https://github.com/sama01coreplay-ops/WinDroid32/blob/main/KNOWN-ISSUES.md), and no [open issue](https://github.com/sama01coreplay-ops/WinDroid32/issues) describes it. (If one does, add your phone and log there.)
           required: true
   - type: input
     id: version
