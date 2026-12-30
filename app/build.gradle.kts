@@ -9,9 +9,9 @@ plugins {
 val top: File = rootDir.parentFile
 providers.gradleProperty("windroid32.build").orNull?.let { layout.buildDirectory = top.resolve(it) }
 
-val appVersion = providers.gradleProperty("windroid32.versionName").getOrElse("0.1.0")
+val appVersion = providers.gradleProperty("windroid32.versionName").getOrElse("custom-samkk")
 // A release has a higher one than its betas, or the app would not offer it to those who have a beta.
-val appVersionCode = providers.gradleProperty("windroid32.versionCode").map(String::toInt).getOrElse(1)
+val appVersionCode = providers.gradleProperty("windroid32.versionCode").map(String::toInt).getOrElse(99)
 // GitHub Release hosting the matching windows.w10p image and app self-updates for this APK.
 // Bump windroid32.imageTag (or the default below) when a release ships a new windows.w10p;
 // keep it pinned to the previous tag for APK/kernel/overlay-only updates so users do not re-download unchanged images.
