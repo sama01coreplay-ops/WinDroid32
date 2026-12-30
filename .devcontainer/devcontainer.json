@@ -1,0 +1,15 @@
+{
+  "name": "windroid32-build",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "postCreateCommand": "bash scripts/codespace-setup.sh > ~/setup.log 2>&1; tail -20 ~/setup.log",
+  "remoteEnv": {
+    "JAVA_HOME": "/home/codespace/.local/jdk21"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.vscode-json"
+      ]
+    }
+  }
+}
