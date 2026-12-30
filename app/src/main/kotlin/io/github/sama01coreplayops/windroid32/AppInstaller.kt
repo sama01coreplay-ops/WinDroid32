@@ -161,7 +161,7 @@ object AppInstaller {
                 isSigned = zf.getEntry("AppxSignature.p7x") != null
                 val entry = zf.entries().asSequence().firstOrNull { it.name.equals("AppxManifest.xml", ignoreCase = true) }
                 if (entry != null) {
-                    val xml = zf.getInputStream(entry).bufferedReader().use { it.readText() }
+                    val xml = decodeXml(zf.getInputStream(entry).readBytes())
                     val parsed = parseAppxManifest(xml)
                     if (parsed.displayName.isNotBlank() && !parsed.displayName.startsWith("ms-resource:")) {
                         displayName = parsed.displayName
@@ -233,7 +233,7 @@ object AppInstaller {
                     it.name.replace('\\', '/').equals("AppxMetadata/AppxBundleManifest.xml", ignoreCase = true)
                 }
                 if (entry != null) {
-                    val xml = zf.getInputStream(entry).bufferedReader().use { it.readText() }
+                    val xml = decodeXml(zf.getInputStream(entry).readBytes())
                     val p = Xml.newPullParser()
                     p.setInput(StringReader(xml))
                     while (p.eventType != XmlPullParser.END_DOCUMENT) {
@@ -307,7 +307,7 @@ object AppInstaller {
                     it.name.equals("WMAppManifest.xml", ignoreCase = true)
                 }
                 if (wm != null) {
-                    val xml = zf.getInputStream(wm).bufferedReader().use { it.readText() }
+                    val xml = decodeXml(zf.getInputStream(wm).readBytes())
                     val p = Xml.newPullParser()
                     p.setInput(StringReader(xml))
                     while (p.eventType != XmlPullParser.END_DOCUMENT) {
@@ -579,6 +579,37 @@ object AppInstaller {
 
     // ── Internal helpers ────────────────────────────────────────────────────
 
+    /**
+     * Decodes a package manifest in whatever charset the packager used. Some tools emit
+     * UTF-16, with or without a BOM; read as UTF-8 that turns to garbage. A UTF-8 BOM
+     * survives decoding as U+FEFF, which XmlPullParser fed from a StringReader reports
+     * as an unexpected TEXT token before the XML declaration, so it is stripped too.
+     */
+    private fun decodeXml(bytes: ByteArray): String {
+        val (charset, skip) = when {
+            bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte() ->
+                Charsets.UTF_8 to 3
+            bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte() ->
+                Charsets.UTF_16LE to 2
+            bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte() ->
+                Charsets.UTF_16BE to 2
+            bytes.size >= 4 && bytes[0] == 0x3C.toByte() && bytes[1] == 0.toByte() ->
+                Charsets.UTF_16LE to 0
+            bytes.size >= 4 && bytes[0] == 0.toByte() && bytes[1] == 0x3C.toByte() ->
+                Charsets.UTF_16BE to 0
+            else -> Charsets.UTF_8 to 0
+        }
+        return String(bytes, skip, bytes.size - skip, charset).trimStart('\uFEFF')
+    }
+
+    /** Rewrites the encoding pseudo-attribute of the XML declaration only: a manifest
+     *  decoded from UTF-16 and written back as UTF-8 must not still claim to be UTF-16. */
+    private fun xmlAsUtf8(xml: String): String {
+        val declEnd = xml.indexOf("?>").takeIf { it >= 0 && xml.substring(0, it).contains("<?xml") } ?: return xml
+        val head = Regex("""encoding\s*=\s*(['"])[^'"]*\1""").replace(xml.substring(0, declEnd), "encoding=\"UTF-8\"")
+        return head + xml.substring(declEnd)
+    }
+
     private data class ParsedManifest(
         val name: String,
         val publisher: String,
@@ -599,7 +630,7 @@ object AppInstaller {
         val deps = mutableListOf<String>()
 
         val p = Xml.newPullParser()
-        p.setInput(StringReader(xml))
+        p.setInput(StringReader(xml.trimStart('\uFEFF')))
         var inDisplayName = false
         while (p.eventType != XmlPullParser.END_DOCUMENT) {
             when (p.eventType) {
@@ -660,10 +691,10 @@ object AppInstaller {
             val manifestFile = File(tmp, "AppxManifest.xml").takeIf { it.isFile }
                 ?: tmp.listFiles()?.firstOrNull { it.name.equals("AppxManifest.xml", ignoreCase = true) }
                 ?: throw IOException("AppxManifest.xml missing in ${appx.name}")
-            val originalXml = manifestFile.readText(Charsets.UTF_8)
+            val originalXml = decodeXml(manifestFile.readBytes())
             val patchedXml = patchManifestForW10M(originalXml)
             if (patchedXml != originalXml) {
-                manifestFile.writeText(patchedXml, Charsets.UTF_8)
+                manifestFile.writeText(xmlAsUtf8(patchedXml), Charsets.UTF_8)
             }
             val parsed = parseAppxManifest(patchedXml)
             val finalDir = File(appsDir(context), safeFolderName(parsed.name.ifBlank { folderKey }))
@@ -684,7 +715,7 @@ object AppInstaller {
             val manifestEntry = zf.entries().asSequence().firstOrNull {
                 it.name.replace('\\', '/').equals("AppxMetadata/AppxBundleManifest.xml", ignoreCase = true)
             } ?: throw IOException("AppxBundleManifest.xml missing")
-            val xml = zf.getInputStream(manifestEntry).bufferedReader().use { it.readText() }
+            val xml = decodeXml(zf.getInputStream(manifestEntry).readBytes())
             val p = Xml.newPullParser()
             p.setInput(StringReader(xml))
             while (p.eventType != XmlPullParser.END_DOCUMENT) {
